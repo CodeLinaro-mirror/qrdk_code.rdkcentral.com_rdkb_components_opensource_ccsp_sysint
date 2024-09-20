@@ -100,7 +100,45 @@ else
     t2CountNotify "SHORTS_DEVICE_TYPE_UNKNOWN"
 fi
 
-export P12PASSCODE=$(eval "$PASSCODE")
+#Function to find available fd at the point of time
+get_next_fd() {
+    local fd=3  # Start checking from FD 3 (since 0, 1, 2 are standard in/out/err)
+    local max_fd=20  # Maximum FD to check
+
+    # Try to redirect to /dev/null and check if the FD is free
+    while [ $fd -le $max_fd ]; do
+        if ! { true >&$fd; } 2>/dev/null; then
+            echo "$fd" # Output the available FD (goes to standard output)
+            return 0 # Set exit status to success
+        fi
+        fd=$((fd + 1))
+    done
+
+    # Log failure if no free FD is found
+    echo "Error: No available file descriptor found up to FD $max_fd" >&2
+    return 1 # Set exit status to failure
+}
+
+# Get the next available file descriptor and export if its valid
+FD_NUMBER=$(get_next_fd)
+if [ $? -eq 0 ]; then
+    export FD_NUMBER
+
+    # Create a named pipe
+    PIPE=$(mktemp -u)
+    mkfifo "$PIPE"
+
+    # Open the pipe using the available FD
+    eval "exec $FD_NUMBER<>$PIPE"
+
+    #removing the pipe after opening
+    rm "$PIPE"
+
+    #Writing passcode to open file descriptor
+    echo "$(eval "$PASSCODE")" >&$FD_NUMBER &
+else
+    echo "Error: No available file descriptor to use." >&2
+fi
 
 /usr/bin/stunnel $STUNNEL_CONF_FILE
 
