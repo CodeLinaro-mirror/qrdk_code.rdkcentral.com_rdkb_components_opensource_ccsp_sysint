@@ -19,6 +19,10 @@
 ##########################################################################
 # Scripts having common utility functions
 
+if [ -f /etc/device.properties ]; then
+    source /etc/device.properties
+fi
+
 if [ -f /etc/utopia/service.d/log_env_var.sh ];then
 	source /etc/utopia/service.d/log_env_var.sh
 fi
@@ -32,7 +36,11 @@ source /etc/waninfo.sh
 if [ "$BOX_TYPE" = "XF3" ]; then
 CMINTERFACE="erouter0"
 else
-CMINTERFACE="wan0"
+    if [ "$WAN0_IS_DUMMY" = "true" ]; then
+        CMINTERFACE="privbr"
+    else
+        CMINTERFACE="wan0"
+    fi
 fi
 
 WANINTERFACE=$(getWanInterfaceName)
