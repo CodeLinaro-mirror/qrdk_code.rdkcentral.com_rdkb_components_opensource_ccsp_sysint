@@ -814,7 +814,7 @@ HttpLogUpload()
     done
 
     #Venu ARRISXB6-8244 
-    if [ "$UploadPath" != "$PRESERVE_LOG_PATH" ]  && [ "$UploadPath" != "$RRD_LOG_DIR"] ; then
+    if [ "$UploadPath" != "$PRESERVE_LOG_PATH" ]  && [ "$UploadPath" != "$RRD_LOG_DIR" ] ; then
       if [ "$UploadPath" != "" ] && [ -d $UploadPath ]; then
         rm -rf $UploadPath
       fi
