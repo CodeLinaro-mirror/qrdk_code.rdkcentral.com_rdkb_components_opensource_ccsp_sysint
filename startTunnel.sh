@@ -24,6 +24,9 @@
 
 source /etc/waninfo.sh
 
+UseLANIFIPV6=`sysevent get LANIPv6GUASupport`
+
+
 if [ -f /lib/rdk/t2Shared_api.sh ]; then
                 source /lib/rdk/t2Shared_api.sh
 fi
@@ -68,7 +71,7 @@ case $oper in
 		Check=$(ip_to_hex $IpCheckVal)
 		# getting the IPV6 address for CM
                 # creating a ssh tunnel directly to the LANIP:22 for IPV6 only scenario
-                if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSE501" ] || [ "x$BOX_TYPE" = "xWNXL11BWL" ]; then
+                if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSE501" ] || [ "x$BOX_TYPE" = "xWNXL11BWL" ] || [ "$UseLANIFIPV6" = "true" ]; then
                         if [ -z "$CM_IPV4" ]; then
                                 CM_IP=`syscfg get lan_ipaddr`
                         else
