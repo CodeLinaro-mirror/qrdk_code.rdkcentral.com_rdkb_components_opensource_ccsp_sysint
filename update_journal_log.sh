@@ -22,6 +22,7 @@
 . /etc/device.properties
 . /etc/utopia/service.d/log_env_var.sh
 
+APPARMOR_LOG_FILE="/rdklogs/logs/apparmor.txt"
 current_time=0
 lastync_time=0
 BootupLog_is_updated=0
@@ -39,6 +40,7 @@ do
    
    #Keeps appending to the existing file 
    nice -n 19 journalctl -k --since "${difference_time} sec ago" >> ${DMESG_FILE}
+   cat ${DMESG_FILE} | grep -i "apparmor" > ${APPARMOR_LOG_FILE}
    if [ "$BOX_TYPE" = "XB6" ] || [ "$BOX_TYPE" = "XF3" ] || [ "$BOX_TYPE" = "TCCBR" ] || [ "$BOX_TYPE" == "VNTXER5" ] || [ "$BOX_TYPE" == "SCER11BEL" ];then
 	   #ARRISXB6-7973: Complete journalctl logs to /rdklogs/logs/journal_logs.txt.0
            uptime_in_secs=$(cut -d. -f1 /proc/uptime)
