@@ -592,6 +592,7 @@ if [ "x$T2_ENABLE" == "xtrue" ]; then
         echo "${T2_BIN} is present, XCONF config fetch and parse will be handled by T2 implementation" >> $DCM_LOG_FILE
         t2Log "Clearing markers from $TELEMETRY_PATH"
         rm -rf $TELEMETRY_PATH
+	rm -rf /tmp/.t2ConfigReady
         mkdir -p $TELEMETRY_PATH
         mkdir -p $TELEMETRY_PATH_TEMP
         mkdir -p $T2_XCONF_PERSISTENT_PATH
@@ -599,7 +600,7 @@ if [ "x$T2_ENABLE" == "xtrue" ]; then
         ${T2_0_BIN}
         count=0
         if [ -f $DEFAULT_REPORT_FILE ]; then
-            while [ ! -f /tmp/.t2ReadyToReceiveEvents ] && [ ! -f /tmp/t2DcmComplete ]
+            while [ ! -f /tmp/.t2ConfigReady ] && [ ! -f /tmp/t2DcmComplete ]
             do
                 echo_t "Wait for T2 to Receive Events AND config fetch to complete"
                 sleep 10
@@ -608,6 +609,8 @@ if [ "x$T2_ENABLE" == "xtrue" ]; then
                     break
                 fi
             done
+            # Add sleep to avoid Race conditions from webconfig. 
+            sleep 15 
             ReportProfiles=`dmcli eRT getv Device.X_RDKCENTRAL-COM_T2.ReportProfiles | grep string | cut -d":" -f3- | cut -d" " -f2- | xargs`
             MsgPackProfiles=`dmcli eRT getv Device.X_RDKCENTRAL-COM_T2.ReportProfilesMsgPack | grep string | cut -d":" -f3- | cut -d" " -f2- | xargs`
             if [ -z "$ReportProfiles" ] && [ -z "$MsgPackProfiles" ]; then
