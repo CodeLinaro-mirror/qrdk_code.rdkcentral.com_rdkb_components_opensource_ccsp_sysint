@@ -244,7 +244,7 @@ retryUpload()
 	while : ; do
 	   sleep 10
        WAN_INTERFACE=$(getWanInterfaceName)
-	   WAN_STATE=`sysevent get wan_service-status`
+	   WAN_STATE=`sysevent get wan-status`
 if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSE501" ] || [ "x$BOX_TYPE" = "xWNXL11BWL" ] || [ "$UseLANIFIPV6" = "true" ]; then
    CURRENT_WAN_IPV6_STATUS=`sysevent get ipv6_connection_state`
    if [ "xup" = "x$CURRENT_WAN_IPV6_STATUS" ] ; then
@@ -855,7 +855,7 @@ touch $REGULAR_UPLOAD
 #Check the protocol through which logs need to be uploaded
 if [ "$UploadProtocol" = "HTTP" ]
 then
-   WAN_STATE=`sysevent get wan_service-status`
+   WAN_STATE=`sysevent get wan-status`
 if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR300" ] || [ "x$BOX_TYPE" = "xSR213" ] || [ "x$BOX_TYPE" = "xSE501" ] || [ "x$BOX_TYPE" = "xWNXL11BWL" ] || [ "$UseLANIFIPV6" = "true" ]; then
    CURRENT_WAN_IPV6_STATUS=`sysevent get ipv6_connection_state`
    if [ "xup" = "x$CURRENT_WAN_IPV6_STATUS" ] ; then
