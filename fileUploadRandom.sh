@@ -176,6 +176,12 @@ calcRandTimeandUpload()
        sh $CERT_CHECKER_PATH/rdkssacertcheck.sh nonotify &
     fi
 
+    #Log certificates info
+    if [ -x $CERT_CHECKER_PATH/cert-monitoring.sh ]; then
+       echo_t "RDK Logger : calling cert-monitoring.sh"
+       sh $CERT_CHECKER_PATH/cert-monitoring.sh &
+    fi
+
     createSysDescr
 }
 
