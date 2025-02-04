@@ -13,7 +13,7 @@ fi
 if [ ! -f $tlsErr_logs ]; then
     touch $tlsErr_logs
 fi
-UseSEBasedCert=`cat /etc/device.properties | grep UseSEBasedCert  | cut -f2 -d=`
+UseSEBasedCert=$UseSEBasedCert
 echo_log()
 {
     echo "`date +"%y%m%d-%T.%6N"` : $0: $*" >> $curl_logs

@@ -235,9 +235,6 @@ sync_atom_log_files()
 }
 
 
-
-
-
 syncLogs_nvram2()
 {
 
@@ -475,7 +472,7 @@ preserveThisLog()
 						backupCount=`expr $backupCount + 1`
 						echo $backupCount > /tmp/backupCount
 						#ARRISXB6-8631, mitigation to reboot when we dont have connectivity for long time
-						model=`cat /etc/device.properties | grep MODEL_NUM  | cut -f2 -d=`
+						model=$MODEL_NUM
 					fi
 				else
 					echo_t "$path/$file not found at path $path"
