@@ -234,112 +234,170 @@ sync_atom_log_files()
     fi
 }
 
+log_file_update_modify_time()
+{
+    log_file=$1
+    option=$2
+
+    if [ "$MODEL_NUM" = "CGA4332COM" ] && [ "$option" = "reboot" ]; then
+        return
+    fi
+
+    modify_time=`stat -c %Y $LOG_PATH$log_file`
+    # set last modification time to the first line of the file
+    sed -i "1s/.*/$modify_time/" $LOG_SYNC_PATH$log_file
+}
+
+
+log_file_update_offset()
+{
+    log_file=$1
+    option=$2
+
+    if [ "$MODEL_NUM" = "CGA4332COM" ] && [ "$option" = "reboot" ]; then
+        return
+    fi
+
+    next_offset=`wc -l $LOG_SYNC_PATH$log_file | cut -d " " -f1`
+    # set next offset to the first line of the file
+    sed -i "1s/.*/$next_offset/" "$LOG_SYNC_PATH$log_file"
+}
+
+
+log_file_append_logs()
+{
+    log_file=$1
+    curr_offset=$2
+    # appending the logs to nvram2 starting from the offset
+    tail -n +$curr_offset $LOG_PATH$log_file >> $LOG_SYNC_PATH$log_file
+}
+
+
+log_file_is_rollover_occured()
+{
+    log_file=$1
+
+    cur_modify_time=`stat -c %Y $LOG_PATH$log_file`
+    prev_modify_time=`sed -n '1p' $LOG_SYNC_PATH$log_file`
+
+    if [ "$cur_modify_time" != "$prev_modify_time" ]; then
+        true
+    else
+        false
+    fi
+}
+
+
+is_numeral()
+{
+    what=$1
+
+    echo "$what" | grep "^[0-9]*$" > /dev/null
+    is_numeral="$?"
+
+    if [ ! -z $what ] && [ $is_numeral = 0 ]; then
+        true
+    else
+        false
+    fi
+}
+
+
+log_files_sync_to_nvram2()
+{
+    option=$1
+    default_offset="1"
+
+    # Get all unique filenames without numeric suffixes, f.e MWO.log, wifiMgr.txt, etc
+    module_log_basenames=`ls $LOG_PATH | sed 's/\.[0-9]*$//' | sort -u`
+
+    for module_log_basename in $module_log_basenames
+    do
+        module_log_files=`ls $LOG_PATH | grep "^$module_log_basename"`
+        for log_file in $module_log_files
+        do
+            if [ ! -f $LOG_SYNC_PATH$log_file ]; then
+                echo $default_offset > $LOG_SYNC_PATH$log_file
+            fi
+        done
+
+        main_log_file=`echo $module_log_files | awk '{print $1}'`
+        rollover_log_file=`echo $module_log_files | awk '{print $2}'`
+
+        if [ ! -z $rollover_log_file ]; then
+            if log_file_is_rollover_occured $rollover_log_file; then
+                log_file_append_logs $rollover_log_file $default_offset
+                log_file_update_modify_time $rollover_log_file $option
+                # clear main .0 log file to write new logs after rollover
+                echo $default_offset > $LOG_SYNC_PATH$main_log_file
+            fi
+        fi
+
+        offset=`sed -n '1p' $LOG_SYNC_PATH$main_log_file`
+        #PART of ARRISXB6-11061, to have numeral and null check for offset
+        if ! is_numeral $offset; then
+            continue
+        fi
+
+        log_file_append_logs $main_log_file $offset
+        log_file_update_offset $main_log_file $option
+
+    done
+}
 
 
 
 
 syncLogs_nvram2()
 {
+    option=$1
 
-	echo_t "sync logs to nvram2"	
-	if [ ! -d "$LOG_SYNC_PATH" ]; then
-		#echo "making sync dir"
-		mkdir -p $LOG_SYNC_PATH
-	fi
+    echo_t "sync logs to nvram2"
+    if [ ! -d "$LOG_SYNC_PATH" ]; then
+        #echo "making sync dir"
+        mkdir -p $LOG_SYNC_PATH
+    fi
 
-	#Arris Proposed RDKB Generic Bug Fix from XB6
-	#cleanup any old temporary sed files, dont let them accumulate
-	rm -f $LOG_SYNC_PATH/sed*
+    #Arris Proposed RDKB Generic Bug Fix from XB6
+    #cleanup any old temporary sed files, dont let them accumulate
+    rm -f $LOG_SYNC_PATH/sed*
 
-	 # Sync ATOM side logs in /nvram2/logs/ folder
-        if [ "$ATOM_SYNC" = "yes" ]
-        then
-		echo_t "Check whether ATOM ip accessible before syncing ATOM side logs"
-		if [ -f $PING_PATH/ping_peer ]
-		then
+    # Sync ATOM side logs in /nvram2/logs/ folder
+    if [ "$ATOM_SYNC" = "yes" ]; then
+        echo_t "Check whether ATOM ip accessible before syncing ATOM side logs"
+        if [ -f $PING_PATH/ping_peer ]; then
 
-   		        PING_RES=`ping_peer`
-			CHECK_PING_RES=`echo $PING_RES | grep "packet loss" | cut -d"," -f3 | cut -d"%" -f1`
+            PING_RES=`ping_peer`
+            CHECK_PING_RES=`echo $PING_RES | grep "packet loss" | cut -d"," -f3 | cut -d"%" -f1`
 
-			if [ "$CHECK_PING_RES" != "" ]
-			then
-				if [ "$CHECK_PING_RES" != "100" ]
-				then
-					echo_t "Ping to ATOM ip success, syncing ATOM side logs"
-                                        sync_atom_log_files $LOG_PATH
-				else
-					echo_t "Ping to ATOM ip falied, not syncing ATOM side logs"
-				fi
-			else
-				echo_t "Ping to ATOM ip falied, not syncing ATOM side logs"
-			fi
-		fi
-
-        fi
-
-	if [ "$BOX_TYPE" == "XB6" ] || [ "$BOX_TYPE" == "XF3" ] || [ "$BOX_TYPE" == "TCCBR" ] ||  [ "$BOX_TYPE" == "VNTXER5" ];then
-		current_time=$(date +%s)
-		   if [ -f "$lastdmesgsync" ];then
-		   	lastsync_time=`cat $lastdmesgsync`
-		   else
-			lastsync_time=0
-		   fi
-		difference_time=$(( current_time - lastsync_time ))
-		# lastsync_time=$current_time
-		echo "$current_time" > $lastdmesgsync
-		nice -n 19 journalctl -k --since "${difference_time} sec ago" >> ${DMESG_FILE}
-	fi
-
-	file_list=`ls $LOG_PATH`
-
-	for file in $file_list
-	do
-		end_char=`echo $file | grep -o '[^.]*$'` # getting the end char in file name
-		#echo "end_char = $end_char"
-		# handling the scenario of txt.1 file
-		if [ "$end_char" == "1" ]; then
-	
-			if [ -f $LOG_SYNC_PATH$file ]; then
-				continue; # continue if txt.1 is already present in nvram2
-			fi
-
-			cp $LOG_PATH$file $LOG_SYNC_PATH$file # Copying txt.1 file directly
-
-			file_name=`echo $file | grep -o '^.*\.'`
-			file_name=`echo $file_name'0'`
-			#echo "file_name = $file_name"
-			file=$file_name # replacing txt.1 with txt.0
-			rm $LOG_SYNC_PATH$file # removing txt.0 file so that it will be copied again to nvram2
-		fi
-
-		if [ ! -f $LOG_SYNC_PATH$file ];then
-		    echo "1" > $LOG_SYNC_PATH$file
-		fi
-
-		offset=`sed -n '1p' $LOG_SYNC_PATH$file` # getting the offset
-		#echo "offset = $offset for file $LOG_PATH$file"
-                #PART of ARRISXB6-11061, to have numeral and null check for offset
-                echo "$offset"|grep "^[0-9]*$" > /dev/null
-                offsetnumeralornot="$?"
-                if [ ! -z $offset ] && [ $offsetnumeralornot == 0 ]; then
-                   tail -n +$offset $LOG_PATH$file >> $LOG_SYNC_PATH$file # appeding the logs to nvram2
+            if [ "$CHECK_PING_RES" != "" ]; then
+                if [ "$CHECK_PING_RES" != "100" ]; then
+                    echo_t "Ping to ATOM ip success, syncing ATOM side logs"
+                    sync_atom_log_files $LOG_PATH
+                else
+                    echo_t "Ping to ATOM ip falied, not syncing ATOM side logs"
                 fi
-                #change for ARRISXB6-11061 ends here
-		offset=`wc -l $LOG_SYNC_PATH$file | cut -d " " -f1`
-		#echo "new offset = $offset for file $LOG_PATH$file"
-        #ARRISXB6-12575 commented sed to avoid creation of temp files
-        #sed -i -e "1s/.*/$offset/" $LOG_SYNC_PATH$file # setting new offset
-        # insert the offset at the first line of the file without using temp files
-        model=`cat /etc/device.properties | grep MODEL_NUM  | cut -f2 -d=`
-	if [ "$model" = "CGA4332COM" ]; then
-           if [ "$1" != "reboot" ]; then
-              sed -i -e "1s/.*/$offset/" $LOG_SYNC_PATH$file # setting new offset
-           fi
-        else
-              echo -e "$offset\n`cat $LOG_SYNC_PATH$file | tail -n +2`" > $LOG_SYNC_PATH$file
+            else
+                echo_t "Ping to ATOM ip falied, not syncing ATOM side logs"
+            fi
         fi
-	done
-	
+    fi
+
+    if [ "$BOX_TYPE" == "XB6" ] || [ "$BOX_TYPE" == "XF3" ] || [ "$BOX_TYPE" == "TCCBR" ] ||  [ "$BOX_TYPE" == "VNTXER5" ]; then
+        current_time=$(date +%s)
+        if [ -f "$lastdmesgsync" ]; then
+            lastsync_time=`cat $lastdmesgsync`
+        else
+            lastsync_time=0
+        fi
+        difference_time=$(( current_time - lastsync_time ))
+        # lastsync_time=$current_time
+        echo "$current_time" > $lastdmesgsync
+        nice -n 19 journalctl -k --since "${difference_time} sec ago" >> ${DMESG_FILE}
+    fi
+
+    log_files_sync_to_nvram2 $option
+
     if [ -f /tmp/backup_onboardlogs ]; then
         backup_onboarding_logs
     fi
