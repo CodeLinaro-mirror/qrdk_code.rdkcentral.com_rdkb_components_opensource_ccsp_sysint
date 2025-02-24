@@ -141,6 +141,10 @@ else
 fi
 
 /usr/bin/stunnel $STUNNEL_CONF_FILE
+if [ $? -ne 0 ]; then
+    echo_t "STUNNEL: ERROR - Failed to start stunnel process."
+    exit 1
+fi
 
 # cleanup sensitive files early
 rm -f $STUNNEL_CONF_FILE
@@ -174,6 +178,7 @@ REVSSHPID2=`cat $REVSSH_PID_FILE`
 
 #Terminate stunnel if revssh fails.
 if [ -z "$REVSSHPID2" ] || [ "$REVSSHPID1" == "$REVSSHPID2" ]; then
+    echo_t "STUNNEL: ERROR - Reverse SSH failed to start properly. Cleaning up..."
     kill -9 $STUNNELPID
     rm -f $STUNNEL_PID_FILE
     if [ "x$CRED_INDEX" == "x0" ]; then
@@ -191,6 +196,6 @@ while test -d "/proc/$REVSSHPID2"; do
      sleep 5
 done
 
-echo_t "STUNNEL: Reverse SSH session ended. Exiting..." >> $LOG_FILE
+echo_t "STUNNEL: Reverse SSH session ended, Terminating stunnel process with PID $STUNNELPID" >> $LOG_FILE
 kill -9 $STUNNELPID
 rm -f $STUNNEL_PID_FILE
