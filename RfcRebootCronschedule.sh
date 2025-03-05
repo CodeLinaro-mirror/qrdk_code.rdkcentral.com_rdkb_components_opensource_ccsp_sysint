@@ -5,7 +5,7 @@ source /etc/log_timestamp.sh
 CRONTAB_DIR="/var/spool/cron/crontabs/"
 CRONTAB_FILE=$CRONTAB_DIR"root"
 CRONFILE_BK="/tmp/cron_tab$$.txt"
-LOG_FILE="/rdklogs/logs/dcmrfc.log"
+LOG_FILE="/rdklogs/logs/dcmrfc.log.0"
 FW_START="/nvram/.FirmwareUpgradeStartTime"
 FW_END="/nvram/.FirmwareUpgradeEndTime"
 RFC_REBOOT_SCHEDULED="/tmp/.RfcwaitingReboot"
@@ -85,7 +85,7 @@ calcRebootExecTime()
         echo_t "[RfcRebootCronschedule.sh]start_time: $start_time, end_time: $end_time" >> $LOG_FILE
         echo_t "[RfcRebootCronschedule.sh]time_offset: $time_offset" >> $LOG_FILE
         echo_t "[RfcRebootCronschedule.sh]main_start_time: $main_start_time , main_end_time= $main_end_time" >> $LOG_FILE
-        echo_t "[RfcRebootCronschedule.sh]rand_time_in_sec: $rand_time_in_sec ,rand_hr: $rand_hr ,rand_min: $rand_min ,rand_sec: $rand_sec" >> $LOG_FILE
+        echo_t "[RfcRebootCronschedule.sh]rand_time_in_sec: $rand_time_in_sec ,rand_hr: $rand_hr ,rand_min: $rand_min ,rand_sec: $rand_sec" >> $LOG_FILE	
 
 }
 

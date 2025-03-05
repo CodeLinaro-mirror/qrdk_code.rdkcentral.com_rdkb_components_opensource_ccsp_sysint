@@ -26,7 +26,7 @@ if [ -z "$LOG_PATH" ]; then
     if [ "$DEVICE_TYPE" = "broadband" ]; then
         LOG_PATH="/rdklogs/logs"
     else
-	    LOG_PATH="/opt/logs"
+        LOG_PATH="/opt/logs"
     fi
 fi
 #Adding support for override for dcm.properties file in non-prod builds
@@ -35,19 +35,20 @@ if [ "$BUILD_TYPE" != "prod" ] && [ -f $PERSISTENT_PATH/rfc.properties ]; then
 else
       . /etc/rfc.properties
 fi
-RFC_LOG_FILE="$LOG_PATH/rfcscript.log"
+
 
 if [ -f $RFC_SERVICE_LOCK ]; then
-    echo "RFC: Service in progress. New instance not allowed. Lock file $RFC_SERVICE_LOCK is locked!"  >> $RFC_LOG_FILE
+    echo "RFC: Service in progress. New instance not allowed. Lock file $RFC_SERVICE_LOCK is locked!"
 else
+    mkdir -p /tmp/RFC/
 #TCCBR is yet to migrate to complete systemd. because of this script is getting
 #triggered early from cosa_start_rem.sh,can result in some parameters not updated
 #adding the delay here as done in systemd unit file in other platforms. need to remove
 #once CBR migrate to complete systemd.
      if [ "x$BOX_TYPE" == "xTCCBR" ]; then
-	sleep 300
-     fi	
-    sh /lib/rdk/RFCbase.sh &
+         sleep 300
+     fi
+    /usr/bin/rfcMgr &
 fi
 
 
