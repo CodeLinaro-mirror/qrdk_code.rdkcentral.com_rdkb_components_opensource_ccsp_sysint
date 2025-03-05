@@ -34,10 +34,7 @@ certlist0="/nvram/certs/devicecert_2.pk12"
 certlist1="/nvram/certs/devicecert_1.pk12"
 certlist2="/etc/ssl/certs/staticXpkiCrt.pk12"
 
-passlist0="kjvrverlzhlo"
-passlist1="kquhqtoczcbx"
-passlist2="mamjwwgtfwpa"
-
+getConfigFile_id0="/tmp/.cfgDynamicSExpki"
 getConfigFile_id1="/tmp/.cfgDynamicxpki"
 getConfigFile_id2="/tmp/.cfgStaticxpki"
 
@@ -58,20 +55,14 @@ exec_curl_mtls () {
                 echo_log "$cert not found!!!"
                 continue
             else
-                eval passcode="\$passlist$certnum"
-
-                if [ -x /usr/bin/rdkssacli ] ; then
-                    CURL_CMD="$CURL_BIN --cert-type P12 --cert $cert:$(/usr/bin/rdkssacli "{STOR=GET,SRC=$passcode,DST=/dev/stdout}") $CURL_ARGS"
-                elif [ -x /usr/bin/GetConfigFile ] ; then
+                if [ -x /usr/bin/GetConfigFile ] ; then
                     eval ID="\$getConfigFile_id$certnum"
-                    GetConfigFile $ID
-                    if [ ! -f "$ID" ]; then
-                       echo_log "Getconfig failed for $cert"
-                       continue
-                    else
-                       CURL_CMD="$CURL_BIN --cert-type P12 --cert $cert:$(cat $ID) $CURL_ARGS"
-                    fi
+                    CURL_CMD="GetConfigFile  \"$ID\" stdout | sed -e 's/^\(.\)/--pass \1/' | $CURL_BIN --cert-type P12 --cert $cert --config /dev/stdin $CURL_ARGS"
+                else
+                    echo_log "Error: GetConfigFile not found"
+                    break;
                 fi
+
                 if [  "$cert" == "$certlist2" ] ; then
                     UPTIME=$(cut -d' ' -f1 /proc/uptime)
                     echo_log "xPKIStaticCert: /etc/ssl/certs/staticXpkiCrt.pk12 uptime $UPTIME seconds.$0"
@@ -89,10 +80,6 @@ exec_curl_mtls () {
 
                 result=` eval $CURL_CMD > $HTTP_CODE`
                 TLSRet=$?
-            fi
-
-            if [ -f $ID ]; then
-               rm -rf $ID
             fi
 
             if [ -f $HTTP_CODE ] ; then
