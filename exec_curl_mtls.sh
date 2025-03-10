@@ -74,9 +74,9 @@ exec_curl_mtls () {
                 fi
                 if [  "$cert" == "$certlist2" ] ; then
                     UPTIME=$(cut -d' ' -f1 /proc/uptime)
-                    echo_log "xPKIStaticCert: /etc/ssl/certs/staticDeviceCert.pk12 uptime $UPTIME seconds.$0"
+                    echo_log "xPKIStaticCert: /etc/ssl/certs/staticXpkiCrt.pk12 uptime $UPTIME seconds.$0"
                     if [ -f /lib/rdk/t2Shared_api.sh ]; then
-                        t2ValNotify "SYS_INFO_xPKI_Static_Fallback" "xPKIStaticCert: /etc/ssl/certs/staticDeviceCert.pk12 uptime $UPTIME seconds,$0"
+                        t2ValNotify "SYS_INFO_xPKI_Static_Fallback" "xPKIStaticCert: /etc/ssl/certs/staticXpkiCrt.pk12 uptime $UPTIME seconds,$0"
                     fi
                 fi
                 echo_log "CURL_CMD: `echo "$CURL_CMD" | sed -e 's#devicecert_1.pk12[^[:space:]]\+#devicecert_1.pk12<hidden key>#g' \

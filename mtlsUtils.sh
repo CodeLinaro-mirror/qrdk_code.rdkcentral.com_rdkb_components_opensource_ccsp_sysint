@@ -74,9 +74,9 @@ getMtlsCreds()
         fi
         mtlscreds=" --cert-type P12 --cert /etc/ssl/certs/staticXpkiCrt.pk12:$(cat $ID)"
         UPTIME=$(cut -d' ' -f1 /proc/uptime)
-        tlsLog "xPKIStaticCert: /etc/ssl/certs/staticDeviceCert.pk12 uptime $UPTIME seconds,$0"
+        tlsLog "xPKIStaticCert: /etc/ssl/certs/staticXpkiCrt.pk12 uptime $UPTIME seconds,$0"
         if [ -f /lib/rdk/t2Shared_api.sh ]; then
-            t2ValNotify "SYS_INFO_xPKI_Static_Fallback" "xPKIStaticCert: /etc/ssl/certs/staticDeviceCert.pk12 uptime $UPTIME seconds,$0"
+            t2ValNotify "SYS_INFO_xPKI_Static_Fallback" "xPKIStaticCert: /etc/ssl/certs/staticXpkiCrt.pk12 uptime $UPTIME seconds,$0"
         fi
     fi
     echo "$mtlscreds"
