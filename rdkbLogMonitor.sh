@@ -299,7 +299,7 @@ bootup_tarlogs()
 	#dt may be epoc time at the time of sourceing.So defining again here.
 	dt=`date "+%m-%d-%y-%I-%M%p"`
 	echo_t "RDK_LOGGER: bootup_tarlogs"
-
+	MAC=`getMacAddressOnly`
 	#Remove old backup log files	
 	bootup_remove_old_backupfiles
 
