@@ -22,6 +22,10 @@
 #source /etc/utopia/service.d/log_env_var.sh
 #source /etc/utopia/service.d/log_capture_path.sh
 
+if [ -f /etc/device.properties ]; then
+    source /etc/device.properties
+fi
+
 source /lib/rdk/t2Shared_api.sh
 source /lib/rdk/getpartnerid.sh
 
@@ -226,7 +230,11 @@ LOG_FILE=$MAC"_Logs_$dt.tgz"
 if [ "$BOX_TYPE" = "XF3" ]; then
 CM_INTERFACE="erouter0"
 else
-CM_INTERFACE="wan0"
+    if [ "$WAN0_IS_DUMMY" = "true" ]; then
+        CMINTERFACE="privbr"
+    else
+        CMINTERFACE="wan0"
+    fi
 fi
 
 WAN_INTERFACE=$(getWanInterfaceName)
