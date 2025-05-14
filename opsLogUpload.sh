@@ -63,15 +63,6 @@ CURL_BIN="curl"
 UseCodeBig=0
 conn_str="Direct"
 CodebigAvailable=0
-XPKI_MTLS_MAX_TRIES=0
-xpkiMtlsRFC=`syscfg get UseXPKI_Enable`
-
-if [ "$partnerId" = "sky-uk" ]
-then
-   mTlsLogUpload=true
-else
-   mTlsLogUpload=`syscfg get mTlsLogUpload_Enable`
-fi
 
 encryptionEnable=`dmcli eRT retv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.EncryptCloudUpload.Enable`
 URLENCODE_STRING=""

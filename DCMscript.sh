@@ -92,7 +92,6 @@ DCMRESPONSE="$PERSISTENT_PATH/DCMresponse.txt"
 T2_RESPONSE="$T2_XCONF_PERSISTENT_PATH/DCMresponse.txt"
 TELEMETRY_TEMP_RESEND_FILE="$PERSISTENT_PATH/.temp_resend.txt"
 FWDL_FLAG="/tmp/.fwdl_flag"
-useStaticXpkiMtlsLogupload="false"
 
 FORMATTED_TMP_DCM_RESPONSE='/tmp/DCMSettings.conf'
 DEFAULT_REPORT_FILE="/etc/Default_T2_ReportProfile.json"

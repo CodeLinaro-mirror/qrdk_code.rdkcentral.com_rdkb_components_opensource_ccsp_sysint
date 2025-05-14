@@ -147,20 +147,11 @@ if [ -f $EnableOCSPStapling ] || [ -f $EnableOCSP ]; then
     CERT_STATUS="--cert-status"
 fi
 
-#Partner sky-uk should impose MTLS only connection
-if [ "$partnerId" = "sky-uk" ]
-then
-   mTlsLogUpload=true
-   echo_t "logupload: MTLS LogUpload Enabled for partner sky-uk"
-else
-   mTlsLogUpload=`syscfg get mTlsLogUpload_Enable`
-fi
+echo_t "logupload: MTLS Logupload Defaulted."
 
 UseCodeBig=0
 conn_str="Direct"
 CodebigAvailable=0
-XPKI_MTLS_MAX_TRIES=0
-xpkiMtlsRFC=`syscfg get UseXPKI_Enable`
 encryptionEnable=`dmcli eRT retv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.EncryptCloudUpload.Enable`
 URLENCODE_STRING=""
 
