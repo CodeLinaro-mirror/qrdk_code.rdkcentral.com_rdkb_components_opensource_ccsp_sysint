@@ -36,8 +36,7 @@ calcRebootExecTime()
         #Get local time off set
         time_offset=`dmcli eRT getv Device.Time.TimeOffset | grep "value:" | cut -d ":" -f 3 | tr -d ' '`
 
-        if [ "x$BOX_TYPE" = "xHUB4" ]
-        then
+        if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR213" ]; then
             #Maintence start and end time in UTC
             main_start_time=$start_time
             main_end_time=$end_time
@@ -73,7 +72,7 @@ calcRebootExecTime()
 
         #since device time is UTC time so subtracting offset here to run reboot in local time
         #it may goes to previous day UTC time thus managing with 24 hrs, this can only happen if offset time is greater than random time
-        if [ "x$BOX_TYPE" = "xHUB4" ] ; then
+        if [ "x$BOX_TYPE" = "xHUB4" ] || [ "x$BOX_TYPE" = "xSR213" ]; then
             time_offset_hr=$((time_offset/3600))
 
             if [ $time_offset_hr -gt $rand_hr ] ; then
