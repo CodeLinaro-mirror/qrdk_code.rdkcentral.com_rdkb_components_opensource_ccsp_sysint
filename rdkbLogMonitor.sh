@@ -773,7 +773,7 @@ if [ "$LOGBACKUP_ENABLE" == "true" ]; then
 			while [ "$loop" = "1" ]
 			do
 				echo_t "Waiting for time synchronization before logbackup"
-				TIME_SYNC_STATUS=`timedatectl status | grep "NTP synchronized" | cut -d " " -f 3`
+				TIME_SYNC_STATUS=`timedatectl status | grep "clock synchronized" | cut -d " " -f 4`
 				if [ "$TIME_SYNC_STATUS" == "yes" ]
 				then
 					echo_t "Time synced. Breaking loop"
