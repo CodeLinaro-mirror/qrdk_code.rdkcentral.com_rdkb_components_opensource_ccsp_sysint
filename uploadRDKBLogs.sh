@@ -595,7 +595,7 @@ HttpLogUpload()
             fi
 
             #RDKB-14283 Remove Signature from CURL command in consolelog.txt and ArmConsolelog.txt
-            RemSignature=`echo $Key | sed "s/AWSAccessKeyId=.*Signature=.*&//g;s/\"//g;s/.*https/https/g"`
+            RemSignature=`echo $Key | sed "s/\.tgz\?.*/\.tgz?<Hidden_Credentials>/g"`
             if [ "$encryptionEnable" != "true" ]; then
                 Key=\"$Key\"
             fi
@@ -738,7 +738,7 @@ HttpLogUpload()
             if [ "$http_code" = "200" ];then
                 Key=$(awk '{print $0}' $OutputFile)
 	        #RDKB-14283 Remove Signature from CURL command in consolelog.txt and ArmConsolelog.txt
-                RemSignature=`echo $Key | sed "s/AWSAccessKeyId=.*Signature=.*&//g;s/\"//g;s/.*https/https/g"`
+                RemSignature=`echo $Key | sed "s/\.tgz\?.*/\.tgz?<Hidden_Credentials>/g"`
                 if [ "$encryptionEnable" != "true" ]; then
                     Key=\"$Key\"
                 fi
