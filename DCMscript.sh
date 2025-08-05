@@ -588,7 +588,7 @@ if [ "x$T2_ENABLE" == "xtrue" ]; then
     t2Pid=`pidof $T2_0_APP`
     MAX_RETRY_T2_REPORT=10
     if [ -z "$t2Pid" ]; then
-        echo "${T2_BIN} is present, XCONF config fetch and parse will be handled by T2 implementation" >> $DCM_LOG_FILE
+        echo "${T2_0_APP} is present and running with pid : ${t2pid}, XCONF config fetch and parse will be handled by T2 implementation" >> $DCM_LOG_FILE
         t2Log "Clearing markers from $TELEMETRY_PATH"
         rm -rf $TELEMETRY_PATH
 	rm -rf /tmp/.t2ConfigReady
@@ -610,8 +610,10 @@ if [ "x$T2_ENABLE" == "xtrue" ]; then
             done
             # Add sleep to avoid Race conditions from webconfig. 
             sleep 15 
-            ReportProfiles=`dmcli eRT getv Device.X_RDKCENTRAL-COM_T2.ReportProfiles | grep string | cut -d":" -f3- | cut -d" " -f2- | xargs`
-            MsgPackProfiles=`dmcli eRT getv Device.X_RDKCENTRAL-COM_T2.ReportProfilesMsgPack | grep string | cut -d":" -f3- | cut -d" " -f2- | xargs`
+
+            ReportProfiles=$(rbuscli get Device.X_RDKCENTRAL-COM_T2.ReportProfiles | grep "Value" | cut -d':' -f2- | sed 's/^ //' | head -n1)
+            MsgPackProfiles=$(rbuscli get Device.X_RDKCENTRAL-COM_T2.ReportProfilesMsgPack | grep "Value" | cut -d':' -f2- | sed 's/^ //' | head -n1)
+
             if [ -z "$ReportProfiles" ] && [ -z "$MsgPackProfiles" ]; then
                 ReportProfiles=`cat /etc/Default_T2_ReportProfile.json`
                 echo_t "Default Report Profile Applied to T2" >> $DCM_LOG_FILE
