@@ -114,6 +114,7 @@ checkAndEnterStateRed()
 #getStateRedXconfUrl: get recovery xconf url from bootstrap config
 getStateRedXconfUrl()
 {
+    direct_CDN="$(dmcli eRT getv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Feature.SWDLDirect.Enable | grep bool | cut -d":" -f3- | cut -d" " -f2- | tr -d ' ')"
     stateredRecoveryURL=""
     tmp_URL="$(dmcli eRT getv Device.DeviceInfo.X_RDKCENTRAL-COM_RFC.Control.XconfRecoveryUrl | grep string | cut -d":" -f3- | cut -d" " -f2- | tr -d ' ')"
     if [ "$tmp_URL" != "" ];then
