@@ -44,6 +44,10 @@ UseLANIFIPV6=`sysevent get LANIPv6GUASupport`
 if [ -f /nvram/logupload.properties -a $BUILD_TYPE != "prod" ];then
     . /nvram/logupload.properties
 fi
+exec_curl_mtls() {
+    eval curl "$1"  > $HTTP_CODE
+    echo $?
+}
 
 if [ -f /lib/rdk/exec_curl_mtls.sh ]
 then

@@ -35,17 +35,13 @@ source /lib/rdk/getpartnerid.sh
 source /lib/rdk/getaccountid.sh
 source /lib/rdk/t2Shared_api.sh
 
-if [ "$DEVICE_TYPE" = "broadband" ] ; then
-    if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
-        source $RDK_PATH/exec_curl_mtls.sh
-    fi
-else
-    CERT=""
-    if [ -f $RDK_PATH/mtlsUtils.sh ]; then
-       . $RDK_PATH/mtlsUtils.sh
-        echo_t "DCMscript.sh calling getMtlsCreds"
-        CERT="`getMtlsCreds DCMscript.sh`"
-    fi
+exec_curl_mtls() {
+    eval curl "$1"  > $HTTP_CODE
+    echo $?
+}
+
+if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
+    source $RDK_PATH/exec_curl_mtls.sh
 fi
 
 # Enable override only for non prod builds
@@ -309,15 +305,7 @@ useDirectRequest()
        fi
        CURL_ARGS="-w '%{http_code}\n' --tlsv1.2 --interface $EROUTER_INTERFACE $addr_type $CERT_STATUS --connect-timeout $timeout -m $timeout -o  \"$tmpHttpResponse\" '$HTTPS_URL$JSONSTR'"
        FQDN=`echo "$HTTPS_URL" | awk -F/ '{print $3}'`
-       if [ "$DEVICE_TYPE" = "broadband" ] ; then
-            ret=` exec_curl_mtls "$CURL_ARGS" "DCM" "$FQDN"`
-       else
-            CURL_CMD=" curl $CERT $CURL_ARGS"
-            result=` eval $CURL_CMD > $HTTP_CODE`
-            ret=$?
-            CURL_CMD=`echo "$CURL_CMD" | sed 's/devicecert_1.* /devicecert_1.pk12<hidden key>/' | sed 's/staticXpkiCr.* /staticXpkiCrt.pk12<hidden key>/'`
-            echo_t "CURL_CMD: $CURL_CMD" >> $DCM_LOG_FILE
-       fi
+       ret=` exec_curl_mtls "$CURL_ARGS" "DCM" "$FQDN"`
        sleep 2
        http_code=$(awk '{print $1}' $HTTP_CODE)
        [ "x$http_code" != "x" ] || http_code=0

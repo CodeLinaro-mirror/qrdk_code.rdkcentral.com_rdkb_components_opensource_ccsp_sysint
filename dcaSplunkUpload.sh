@@ -64,18 +64,13 @@ fi
 
 partnerId="$(getPartnerId)"
 
-if [ "$DEVICE_TYPE" = "broadband" ] ; then
-   if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
-      . $RDK_PATH/exec_curl_mtls.sh
-   fi
-else
-   CERTOPTION=""
+exec_curl_mtls() {
+    eval curl "$1"  > $HTTP_CODE
+    echo $?
+}
 
-   if [ -f $RDK_PATH/mtlsUtils.sh ]; then
-       . $RDK_PATH/mtlsUtils.sh
-       echo_t "dcaSplunkUpload.sh: calling getMtlsCreds" >> $RTL_LOG_FILE
-       CERTOPTION="`getMtlsCreds dcaSplunkUpload.sh /etc/ssl/certs/dcm-cpe-clnt.xcal.tv.cert.pem /tmp/geyoxnweddys`"
-   fi
+if [ -f $RDK_PATH/exec_curl_mtls.sh ]; then
+    . $RDK_PATH/exec_curl_mtls.sh
 fi
 
 SIGN_FILE="/tmp/.signedRequest_$$_`date +'%s'`"
@@ -248,15 +243,7 @@ useDirectRequest()
     echo_t "dca: Json message - $1" >> $RTL_LOG_FILE
     CURL_ARGS="-s $TLS -w '%{http_code}\n' --interface $EROUTER_INTERFACE $addr_type -H \"Accept: application/json\" -H \"Content-type: application/json\" -X POST -d '$1' -o \"$HTTP_FILENAME\" \"$DCA_UPLOAD_URL\" $CERT_STATUS --connect-timeout $CURL_TIMEOUT -m $CURL_TIMEOUT"
     FQDN=`echo "$DCA_UPLOAD_URL" | awk -F/ '{print $3}'`
-    if [ "$DEVICE_TYPE" = "broadband" ]; then
-	ret=` exec_curl_mtls "$CURL_ARGS" "DCA" "$FQDN"`
-    else
-	CURL_CMD="curl $CERTOPTION $CURL_ARGS"
-	result=` eval $CURL_CMD > $HTTP_CODE`
-        ret=$?
-        CURL_CMD=`echo "$CURL_CMD" | sed 's/devicecert_1.*-w/devicecert_1.pk12<hidden key>/' | sed 's/staticXpkiCr.*-w/staticXpkiCrt.pk12<hidden key>/'`
-        echo_t "CURL_CMD: $CURL_CMD" >> $RTL_LOG_FILE
-    fi
+    ret=` exec_curl_mtls "$CURL_ARGS" "DCA" "$FQDN"`
     if [ -f $HTTP_CODE ]; then
         http_code=$(awk -F\" '{print $1}' $HTTP_CODE)
     fi

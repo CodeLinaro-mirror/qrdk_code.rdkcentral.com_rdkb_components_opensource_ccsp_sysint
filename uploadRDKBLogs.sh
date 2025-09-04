@@ -37,6 +37,11 @@ NVRAM2_SUPPORTED="no"
 . /lib/rdk/utils.sh 
 . $RDK_LOGGER_PATH/logfiles.sh
 
+exec_curl_mtls() {
+    eval curl "$1"  > $HTTP_CODE
+    echo $?
+}
+
 if [ -f /lib/rdk/exec_curl_mtls.sh ]
 then
    source /lib/rdk/exec_curl_mtls.sh
