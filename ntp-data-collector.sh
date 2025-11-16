@@ -22,7 +22,7 @@ send_to_telemetry() {
     JITTER=$(echo "$metrics_line" | awk '{print $NF}')
 
     echo "$(date) Sending NTP metrics to telemetry: Delay=$DELAY Offset=$OFFSET Jitter=$JITTER" >> $NTPD_LOG_NAME
-    t2ValNotify "SYST_INFO_NTP_DELAY_split" "$DELAY"
+    t2ValNotify "SYS_INFO_NTPDELAY_split" "$DELAY"
 
 }
 
